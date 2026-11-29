@@ -29,7 +29,7 @@ dsh plugin --profile desktop add dsh-window-keeper
 
 ## 适用范围与限制（先看这条）
 
-1. **仅 Windows**：底层是 Win32 + PowerShell，macOS / Linux 用不了。
+1. **仅 Windows**：底层是 Windows API + PowerShell，macOS / Linux 用不了。
 2. **多显示器按「当前配置」还原**：显示器排列变了，窗口会回退到主屏可见区域，而不是记回原来的那台。
 3. **启动时约 1.2 秒跳变**：脚本要等窗口显示后才动手，插件改不了客户端的显示时机。
 4. **插件壳依赖 DSH 版本**（`dsh >= 0.2.0-rc.2`）：用的是插件的设置页 / 路由约定，DSH 大版本换代可能需要跟着更新；**这点没法承诺长期兼容**。脚本轨不依赖这些约定。
@@ -70,8 +70,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
 | | 脚本轨（可选） | 插件壳（推荐） |
 | --- | --- | --- |
 | 是什么 | 一个 PowerShell 守护 + 安装脚本 | DSH 插件，负责安装、开关 |
-| 依赖 | 只用 Win32，**不依赖 DSH 版本** | 跟插件生态约定走 |
+| 依赖 | 只用 Windows API，**不依赖 DSH 版本** | 跟插件生态约定走 |
 | 适合 | 想一次配好、不在乎多一个后台进程 | 想一键装、有设置页开关 |
+
+> 表里的「Win32」是 Windows API 的老名字（不是 32 位）：插件在 64 位系统上跑，调的是同一套 API。
 
 插件壳里不含窗口逻辑：它把脚本铺到 `%LOCALAPPDATA%\dsh-window-keeper`，再给设置页一个开关；**不写登录自启项**，守护跟着 DSH 进程走（只有脚本轨会往「启动」文件夹放自启项）。所以 DSH 换插件生态版本时，窗口逻辑本身不需要跟着改；**但脚本轨的 Win32 调用在未来 Windows 上不保证永久可用**。
 
