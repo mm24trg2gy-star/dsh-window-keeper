@@ -8,7 +8,7 @@
 
 **仅 Windows 10/11**。装完重启 DSH，在 **设置 → 窗口记忆** 里开关。
 
-## 装
+## 安装
 
 ```
 dsh plugin --profile desktop add dsh-window-keeper
