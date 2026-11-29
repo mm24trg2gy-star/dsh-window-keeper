@@ -1,22 +1,79 @@
-# dsh-window-keeper
+# dsh-window-keeper · 窗口记忆
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/mm24trg2gy-star/dsh-window-keeper/main/docs/hero.png" alt="DSH 窗口记忆：重启后回到你离开时的尺寸" width="820">
 </p>
 
-记住 DeepSeek Harness 桌面窗口的**位置、大小和最大化状态**，下次启动回到你上次离开的地方。
+> **每次重启 DSH，窗口都缩回 1280×820？** 这个插件让它回到你上次离开的位置和大小——包括最大化状态。
 
-DSH 桌面端的建窗代码里写死了 `width: 1280, height: 820`，没有任何持久化逻辑——所以每次重启窗口都会缩回默认大小。这个项目补上这件事。
+**仅 Windows 10/11**。装完重启 DSH，在 **设置 → 窗口记忆** 里开关。
+
+## 装
+
+```
+dsh plugin --profile desktop add dsh-window-keeper
+```
+
+二选一即可：只想装插件就用上面这条；不想装插件、要一个不依赖 DSH 版本的脚本，见下面「脚本轨（可选）」。**别两条都装。**
+
+## 它做什么
+
+记住窗口的**位置、大小、最大化状态**，下次启动还原。DSH 桌面端建窗代码写死了 `width: 1280, height: 820` 且没有持久化，这个项目补上这一块。
+
+| 场景 | 行为 |
+|---|---|
+| 正常关窗 | 记住当前 bounds，下次原样还原 |
+| 最大化着关 | 下次仍最大化 |
+| 显示器拔了 / 换分辨率 | 越界自动回退到可见区域，不会把窗口丢到屏幕外 |
+| 想临时关掉 | 设置页开关，或 `config.json` 里 `"enabled": false`（守护启动即退出，不动窗口）|
+
+## 适用范围与限制（先看这条）
+
+1. **仅 Windows**：底层是 Win32 + PowerShell，macOS / Linux 用不了。
+2. **多显示器按「当前配置」还原**：显示器排列变了，窗口会回退到主屏可见区域，而不是记回原来的那台。
+3. **启动时约 1.2 秒跳变**：脚本要等窗口显示后才动手，插件改不了客户端的显示时机。
+4. **插件壳依赖 DSH 版本**（`dsh >= 0.2.0-rc.2`）：用的是插件的设置页 / 路由约定，DSH 大版本换代可能需要跟着更新；**这点没法承诺长期兼容**。脚本轨不依赖这些约定。
+
+## 卸载（干净，不留后台进程）
+
+```
+dsh plugin --profile desktop remove dsh-window-keeper
+```
+
+脚本轨卸载（需在 clone 的仓库里跑）：`powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1 -Uninstall`
+
+## 遇到问题？
+
+- **先看 [Issues](https://github.com/mm24trg2gy-star/dsh-window-keeper/issues)**，有 bug 模板，照着填最快；
+- 想更快定位，可以附 smoke 测试输出——**可选**，不跑也能提（那是仓库里的 `tests/host.smoke.mjs`，npm 包里不含 `tests/`）；
+- **日志和截图里可能带有你的用户名、目录路径或窗口标题**，贴之前遮掉不想公开的部分；
+- 不想开 issue 也行，邮件或评论都可以——但 issue 里能追踪。
+
+---
+
+## 脚本轨（可选，不依赖插件）
+
+> ⚠️ **脚本轨需要先 `git clone` 仓库**：`scripts/` 和 `tests/` 都不在 npm 包里，`dsh plugin add` 装出来的只有插件本体。
+
+不想装插件、或想把窗口逻辑放在 DSH 外面：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
+```
+
+装到 `%LOCALAPPDATA%\dsh-window-keeper`，并在「启动」文件夹放入自启项。卸载加 `-Uninstall`。
+
+---
 
 ## 双轨设计
 
-| | 脚本轨（主线） | 插件壳（可选） |
+| | 脚本轨（可选） | 插件壳（推荐） |
 | --- | --- | --- |
-| 是什么 | 一个 PowerShell 守护 + 安装脚本 | DSH 插件，负责安装、自启、开关 |
+| 是什么 | 一个 PowerShell 守护 + 安装脚本 | DSH 插件，负责安装、开关 |
 | 依赖 | 只用 Win32，**不依赖 DSH 版本** | 跟插件生态约定走 |
-| 适合 | 想一劳永逸、不在乎多一个后台进程 | 想一键装、有设置页开关 |
+| 适合 | 想一次配好、不在乎多一个后台进程 | 想一键装、有设置页开关 |
 
-插件壳里不含窗口逻辑：它把脚本铺到 `%LOCALAPPDATA%\dsh-window-keeper`，管开机自启，再给设置页一个开关。所以 **DSH 怎么升级，窗口记忆本身都不受影响**。
+插件壳里不含窗口逻辑：它把脚本铺到 `%LOCALAPPDATA%\dsh-window-keeper`，再给设置页一个开关；**不写登录自启项**，守护跟着 DSH 进程走（只有脚本轨会往「启动」文件夹放自启项）。所以 DSH 换插件生态版本时，窗口逻辑本身不需要跟着改；**但脚本轨的 Win32 调用在未来 Windows 上不保证永久可用**。
 
 ## 和同类插件的区别
 
@@ -25,29 +82,8 @@ DSH 桌面端的建窗代码里写死了 `width: 1280, height: 820`，没有任�
 | 关窗自动记住 | ✅ | ❌ 手动保存 | ✅ |
 | 还原最大化 | ✅ | ✅ | ❌ |
 | 越界/断屏回退 | ✅ | 仅最小尺寸 | ✅ |
-| 不绑客户端版本 | ✅ | ❌ | ❌ |
+| 脚本可脱离插件运行 | ✅ | ❌ | ❌ |
 
-## 安装
-
-### 脚本轨
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
-```
-
-装到 `%LOCALAPPDATA%\dsh-window-keeper`，并在「启动」文件夹放入自启项。卸载：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1 -Uninstall
-```
-
-### 插件壳
-
-```
-dsh plugin --profile desktop add dsh-window-keeper
-```
-
-装完重启客户端，在「设置 → 窗口记忆」里开关。
 
 ## 配置
 
@@ -64,7 +100,7 @@ dsh plugin --profile desktop add dsh-window-keeper
 | `watchdogSeconds` | `60` | 看门狗间隔；`0` 关闭；小于 `30` 自动夹到 `30` |
 | `watchdogOnce` | `false` | `true` = 只在启动后检查一次就停，不在后台常驻 |
 
-看门狗只做一件事：读 pid、问一句进程还活着没；发现没了才拉起守护。**不联网、不调模型、不耗 token**，定时器本身也不占内存。
+看门狗只做一件事：读 pid、问一句进程还活着没；发现没了才拉起守护。**不联网、不调模型、不耗 token**；开销只有一个秒级的进程存在性检查（未做精确的资源占用测量）。
 
 守护进程由宿主直接 `spawn`（带 `CREATE_NO_WINDOW`），**不会弹控制台窗口**；它跟着 DSH 进程走——客户端关掉它就结束，下次启动插件再拉起来。
 
@@ -79,16 +115,10 @@ dsh plugin --profile desktop add dsh-window-keeper
 
 只认标题以 `DeepSeek Harness` 结尾的窗口，不碰其它程序。
 
-## 已知限制
-
-- **仅 Windows**（Win32）。
-- 启动时会有约 1.2 秒的跳变：脚本要等窗口显示后才动手。想彻底无跳变需要改壳的显示时机，插件做不到。
-- 插件壳的设置页依赖 DSH 插件生态约定（`slots` / `webServer`），客户端大版本换代时可能需要更新；脚本轨不受影响。
-
 ## 开发
 
 ```
-lib/index.js     Host 半部：装/卸载脚本、自启、HTTP 接口
+lib/index.js     Host 半部：装/卸载脚本、开关、HTTP 接口
 lib/client.js    设置页「窗口记忆」
 assets/window-keeper.ps1   真正的窗口逻辑
 scripts/install.ps1        独立安装器（脚本轨）
