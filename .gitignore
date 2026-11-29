@@ -4,3 +4,6 @@ keeper.pid
 window-state.json
 config.json
 .DS_Store
+
+# hero 原图备份（只在本地留底，不发布）
+docs/hero.orig.png

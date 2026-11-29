@@ -1,0 +1,29 @@
+name: 💡 提个需求
+description: 想要某个能力，或觉得哪里不好用
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: pain
+    attributes:
+      label: 你遇到的麻烦
+      description: 先讲场景，再讲你想加什么功能——场景比方案更有用
+      placeholder: 我有两块屏，白天用副屏，晚上回主屏，现在窗口老是记到副屏去
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你希望它怎么做
+      placeholder: 能不能记住「哪块屏 + 相对位置」，而不是绝对坐标
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternative
+    attributes:
+      label: 你现在的临时办法
+      placeholder: 每次手动拖回来
+    validations:
+      required: false

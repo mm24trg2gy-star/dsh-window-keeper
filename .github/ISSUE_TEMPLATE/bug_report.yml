@@ -1,0 +1,81 @@
+name: 🐞 报告一个问题
+description: 窗口没恢复、位置不对、守护没起来，都走这里
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **可以直接提交，不必先做任何准备。**
+        **贴之前请先遮盖**：日志和截图里可能带有你的用户名、目录路径或窗口标题，issue 是公开的。
+        愿意的话附两样能少一轮来回：smoke 测试输出（要先 `git clone` 仓库，npm 包里没有 `tests/`）；以及确认 README 的「适用范围与限制」——多显示器和约 1.2 秒跳变是已知行为，不算 bug。
+
+  - type: input
+    id: plugin-version
+    attributes:
+      label: 插件版本
+      description: 设置 → 窗口记忆 里能看到，或 `npm ls dsh-window-keeper`
+      placeholder: 0.1.15
+    validations:
+      required: true
+
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH 版本
+      placeholder: 0.2.2-rc.5
+    validations:
+      required: true
+
+  - type: dropdown
+    id: track
+    attributes:
+      label: 你用的是哪一轨
+      options:
+        - 插件壳（dsh plugin add）
+        - 脚本轨（scripts/install.ps1）
+        - 两个都装了
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 期望什么 / 实际什么
+      placeholder: 我关窗时是 1600×1000，重开变成 1280×820
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 DSH，拖到左上角，拉大到 1600×1000
+        2. 关窗
+        3. 重新打开
+        4. 窗口回到 1280×820
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: smoke 测试输出 / 日志
+      description: |
+        `node tests/host.smoke.mjs` 的输出；
+        或 `%LOCALAPPDATA%\dsh-window-keeper\*.log` 最后 20 行
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认
+      options:
+        - label: 我看了 README 的「适用范围与限制」（不是必选，勾了能少一轮来回）
+          required: false
+        - label: 这是单显示器环境（多显示器问题请说明具体排列）
+          required: false
