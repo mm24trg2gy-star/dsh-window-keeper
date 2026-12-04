@@ -1,6 +1,6 @@
 {
   "name": "dsh-window-keeper",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "记住并恢复 DeepSeek Harness 桌面窗口的位置、大小与最大化状态。双轨设计：脚本本体不依赖插件 API，插件外壳只负责安装、开关与卸载。",
   "type": "module",
   "main": "./lib/index.js",

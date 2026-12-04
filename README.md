@@ -87,6 +87,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
 | 脚本可脱离插件运行 | ✅ | ❌ | ❌ |
 
 
+## 安全
+
+- 设置页调用的本地路由**只对 DSH 会话开放**：面板在 DSH 页面内发同源请求能通过；把路由直接粘到浏览器地址栏、或用本机 `curl` 调用，都会被拒绝（未通过准入通常 401/403，准入服务不可用时 503）。
+- 拿不到 DSH 的准入服务时按「拒绝」处理，不会退化成放行。
+
 ## 配置
 
 `%LOCALAPPDATA%\dsh-window-keeper\config.json`
