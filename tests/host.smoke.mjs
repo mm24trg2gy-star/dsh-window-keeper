@@ -29,7 +29,12 @@ assert.deepEqual(inject, ['webServer'])
 const routes = []
 let cleanup = null
 const ctx = {
+  // 0.1.16 起路由受 DSH 宿主准入保护：这里的桩模拟「已登录的 DSH 会话」，默认放行
+  connection: {
+    requestRejection() { return undefined }
+  },
   get(key) {
+    if (key === 'connection') return ctx.connection
     if (key !== 'webServer') return undefined
     return {
       register(route) {
@@ -125,3 +130,23 @@ if (typeof cleanup === 'function') cleanup()
 fs.rmSync(tmp, { recursive: true, force: true })
 
 console.log('PASS host smoke test')
+
+// ---- 0.1.16：宿主准入口径 ----
+{
+  const before = routes.length
+  ctx.connection = { requestRejection: () => 401 }
+  const r = fakeRes()
+  await stateRoute.handler({ method: 'GET' }, r)
+  assert.equal(r.code, 401, '准入拒绝时应返回 401')
+  ctx.connection = { requestRejection: () => undefined }
+  assert.equal(routes.length, before, '准入检查不应改变路由注册数量')
+}
+{
+  const saved = ctx.connection
+  delete ctx.connection
+  const r = fakeRes()
+  await stateRoute.handler({ method: 'GET' }, r)
+  assert.equal(r.code, 503, '拿不到准入服务时应 503 拒绝（不得放行）')
+  ctx.connection = saved
+}
+console.log('admission checks: ok')
